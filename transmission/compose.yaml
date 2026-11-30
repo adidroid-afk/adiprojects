@@ -1,0 +1,21 @@
+services:
+  transmission:
+    image: lscr.io/linuxserver/transmission:latest
+    container_name: transmission
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Jakarta
+      - USER=admin
+      - PASS=password
+      - TRANSMISSION_RPC_BIND_ADDRESS=0.0.0.0
+      - TRANSMISSION_RPC_WHITELIST_ENABLED=false
+    volumes:
+      - ./config:/config
+      - /Public/downloads:/downloads
+      - ./watch:/watch
+    ports:
+      - 9091:9091
+      - 51413:51413
+      - 51413:51413/udp
+    restart: unless-stopped
