@@ -1,0 +1,46 @@
+services:
+  llama-server:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    container_name: llama-server
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - /home/adijaya/gguf:/models:ro
+    deploy:
+      resources:
+        reservations:
+          cpus: "0.5"
+          memory: 3G
+        limits:
+          cpus: "4.0"
+          memory: 5G
+    command:
+            - "-m"
+            - "/models/Qwen3.5-2B-Q4_K_M.gguf" # /models/Qwen3.5-2B-Q4_K_M.gguf  gemma-4-E2B-it-Q4_K_M.gguf
+            - "--mmproj"
+            - "/models/mmproj-BF16-Qwen3.5-2B-Q4_K_M.gguf" # mmproj-BF16.gguf
+            - "--host"
+            - "0.0.0.0"
+            - "--port"
+            - "8080"
+            - "-c"
+            - "32768"     # Match context size for generation 8192 16384 32768
+            - "--cont-batching"    # Helps process longer inputs more reliably
+            - "-n"
+            - "4096"         # Match generation length for generation
+            - "-t"
+            - "2"           # Match physical cores for generation
+            - "-tb"
+            - "4"           # Match logical cores for prompt processing
+            # - "--mlock"     # Lock model in RAM to prevent stuttering
+            # - "--no-mmap"   # Force full load into RAM (best for <1GB models)
+            - "-b"
+            - "512"         # Standard batch size 128
+            - "--cache-type-k"
+            - "q4_0"             # Critical for Qwen 3.5 stability
+            - "--cache-type-v"
+            - "q4_0"             # Critical for Qwen 3.5 stability
+            - "--flash-attn"     # Faster vision processing
+            - "on"
+            - "--context-shift" # Stops the "invalidated context" loop
