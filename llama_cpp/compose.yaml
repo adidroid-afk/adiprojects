@@ -17,11 +17,11 @@ services:
           memory: 6G # Raised from 5G to prevent OOM spikes during vision/long prompts
     command:
       - "-m"
-      # - "/models/Qwen3.5-2B-Q4_K_M.gguf"
-      - "/models/Ternary-Bonsai-2-4B-Q2_0.gguf"
+      - "/models/Qwen3.5-2B-Q4_K_M.gguf"
+      # - "/models/Ternary-Bonsai-2-4B-Q2_0.gguf"
       # Comment out the next 2 lines if you don't need image inputs (saves ~700MB+ RAM)
-      # - "--mmproj"
-      # - "/models/mmproj-BF16-Qwen3.5-2B-Q4_K_M.gguf"
+      - "--mmproj"
+      - "/models/mmproj-BF16-Qwen3.5-2B-Q4_K_M.gguf"
       - "--host"
       - "0.0.0.0"
       - "--port"
