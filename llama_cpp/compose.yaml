@@ -26,6 +26,7 @@ services:
       - "0.0.0.0"
       - "--port"
       - "8080"
+      - "--webui-mcp-proxy" # Allows the WebUI to route requests to internal Docker MCP services
       - "-c"
       - "16384" # Safer RAM & latency sweet spot for i5-6300U (use 8192 if still tight)
       - "-n"
@@ -42,3 +43,23 @@ services:
       - "q8_0"
       - "--flash-attn"
       - "on"
+
+  ddg-mcp:
+    image: ghcr.io/nickclyde/duckduckgo-mcp-server:latest
+    container_name: ddg-mcp
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+    command:
+      - "--transport"
+      - "streamable-http"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8000"
+      - "--allowed-hosts"
+      - "*"
+
