@@ -29,6 +29,8 @@ services:
       - "--webui-mcp-proxy" # Allows the WebUI to route requests to internal Docker MCP services
       - "--api-key"
       - "my-secret-local-key"
+      - "--ui-mcp-proxy-allow-private-urls" # Allows proxying to internal Docker names like ddg-mcp
+      - "--allow-unauthenticated-tools"
       - "-c"
       - "16384" # Safer RAM & latency sweet spot for i5-6300U (use 8192 if still tight)
       - "-n"
