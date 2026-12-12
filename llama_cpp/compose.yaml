@@ -52,12 +52,9 @@ services:
     image: ghcr.io/nickclyde/duckduckgo-mcp-server:latest
     container_name: ddg-mcp
     restart: unless-stopped
-    environment:
-      - FASTMCP_TRANSPORT_SECURITY__ENABLE_DNS_REBINDING_PROTECTION=false
-    networks:
-      default:
-        aliases:
-          - ddg-mcp.local
+    network_mode: "service:llama-server" # Shares llama-server's loopback (127.0.0.1)
+    depends_on:
+      - llama-server
     deploy:
       resources:
         limits:
@@ -67,9 +64,6 @@ services:
       - "--transport"
       - "streamable-http"
       - "--host"
-      - "0.0.0.0"
+      - "127.0.0.1"
       - "--port"
       - "8000"
-      - "--allowed-hosts"
-      - "*"
-
