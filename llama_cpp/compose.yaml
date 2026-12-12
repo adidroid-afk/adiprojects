@@ -48,28 +48,82 @@ services:
       - "--flash-attn"
       - "on"
 
-  ddg-mcp:
-    image: python:3.12-slim
-    container_name: ddg-mcp
+  searxng:
+    image: searxng/searxng:latest
+    container_name: searxng
     restart: unless-stopped
     network_mode: "service:llama-server"
-    depends_on:
-      - llama-server
+    environment:
+      - SEARXNG_SECRET=change-this-random-local-secret
     volumes:
-      - ddg_venv:/opt/venv # Caches the install so restarts are instant
+      - ./searxng:/etc/searxng
     deploy:
       resources:
         limits:
           cpus: "0.5"
-          memory: 350M
+          memory: 256M
+
+  searxng-mcp:
+    image: python:3.12-slim
+    container_name: searxng-mcp
+    restart: unless-stopped
+    network_mode: "service:llama-server"
+    depends_on:
+      - llama-server
+      - searxng
+    volumes:
+      - mcp_venv:/opt/venv
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 200M
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
-        if [ ! -f /opt/venv/bin/duckduckgo-mcp-server ]; then
+        if [ ! -f /opt/venv/bin/python ]; then
           python -m venv /opt/venv &&
-          /opt/venv/bin/pip install --no-cache-dir "duckduckgo-mcp-server[browser]"
+          /opt/venv/bin/pip install --no-cache-dir mcp httpx beautifulsoup4
         fi
-        exec /opt/venv/bin/duckduckgo-mcp-server --transport streamable-http --host 127.0.0.1 --port 8000
+        cat << 'EOF' > /tmp/server.py
+        import httpx
+        from bs4 import BeautifulSoup
+        from mcp.server.fastmcp import FastMCP
+
+        mcp = FastMCP("web-search", host="127.0.0.1", port=8000)
+
+        @mcp.tool()
+        async def web_search(query: str, max_results: int = 5) -> str:
+            """Search the web for current information."""
+            async with httpx.AsyncClient(timeout=15.0) as client:
+                r = await client.get(
+                    "http://127.0.0",
+                    params={"q": query, "format": "json"}
+                )
+                r.raise_for_status()
+                results = r.json().get("results", [])[:max_results]
+                if not results:
+                    return "No results found."
+                return "\n\n".join(
+                    f"Title: {x.get('title')}\nURL: {x.get('url')}\nSnippet: {x.get('content')}"
+                    for x in results
+                )
+
+        @mcp.tool()
+        async def fetch_page(url: str) -> str:
+            """Fetch and extract readable text from a webpage URL."""
+            async with httpx.AsyncClient(timeout=15.0, follow_redirects=True) as client:
+                r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+                soup = BeautifulSoup(r.text, "html.parser")
+                for tag in soup(["script", "style", "nav", "footer"]):
+                    tag.decompose()
+                text = " ".join(soup.get_text(separator=" ").split())
+                return text[:6000]
+
+        if __name__ == "__main__":
+            mcp.run(transport="streamable-http")
+        EOF
+        exec /opt/venv/bin/python /tmp/server.py
 
 volumes:
-  ddg_venv:
+  mcp_venv:
