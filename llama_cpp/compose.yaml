@@ -52,6 +52,12 @@ services:
     image: ghcr.io/nickclyde/duckduckgo-mcp-server:latest
     container_name: ddg-mcp
     restart: unless-stopped
+    environment:
+      - FASTMCP_TRANSPORT_SECURITY__ENABLE_DNS_REBINDING_PROTECTION=false
+    networks:
+      default:
+        aliases:
+          - ddg-mcp.local
     deploy:
       resources:
         limits:
