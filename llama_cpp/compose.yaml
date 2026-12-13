@@ -47,6 +47,17 @@ services:
       - "q8_0"
       - "--flash-attn"
       - "on"
+      
+  tor-proxy:
+    image: dperson/torproxy:latest
+    container_name: tor-proxy
+    restart: unless-stopped
+    network_mode: "service:llama-server"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 64M
 
   searxng:
     image: searxng/searxng:latest
