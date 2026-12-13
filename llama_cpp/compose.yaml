@@ -75,6 +75,11 @@ services:
     container_name: searxng
     restart: unless-stopped
     network_mode: "service:llama-server"
+    depends_on:
+      llama-server:
+        condition: service_started
+      tor-proxy:
+        condition: service_healthy
     environment:
       - SEARXNG_SECRET=change-this-random-local-secret
       - SEARXNG_PORT=8888
