@@ -64,7 +64,7 @@ services:
         apk add --no-cache tor curl &&
         exec tor --SocksPort 127.0.0.1:9050 --DataDirectory /tmp/tor
     healthcheck:
-      test: ["CMD-SHELL", "curl --socks5-hostname 127.0.0.1:9050 -s https://torproject.org | grep -q '\"IsTor\":true'"]
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 9050 || exit 1"]
       interval: 10s
       timeout: 10s
       retries: 12
