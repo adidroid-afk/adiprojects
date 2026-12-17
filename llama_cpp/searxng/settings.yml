@@ -23,9 +23,9 @@ outgoing:
   using_tor_proxy: true
   proxies:
     all://*.onion:
-      - socks5h://localhost:9050
+      - socks5h://127.0.0.1:9050
     all://check.torproject.org:
-      - socks5h://localhost:9050
+      - socks5h://127.0.0.1:9050
       
 engines:
   - name: startpage
