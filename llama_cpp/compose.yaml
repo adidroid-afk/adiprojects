@@ -126,7 +126,7 @@ services:
             async with httpx.AsyncClient(timeout=25.0) as client:
                 r = await client.get(
                     "http://127.0.0.1:8888/search",
-                    params={"q": query, "format": "json"}
+                    params={"q": query, "format": "json"},
                     headers={"X-Forwarded-For": "127.0.0.1"}
                 )
                 r.raise_for_status()
