@@ -18,7 +18,6 @@ search:
     - json
     
 outgoing:
-  request_timeout: 5.0
   max_request_timeout: 6.0
   request_timeout: 15.0
   using_tor_proxy: true
