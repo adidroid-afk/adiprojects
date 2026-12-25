@@ -27,8 +27,8 @@ services:
       - "--port"
       - "8080"
       - "--webui-mcp-proxy" # Allows the WebUI to route requests to internal Docker MCP services
-      - "--mcp-servers-config"
-      - "mcp.json"
+      # - "--mcp-servers-config"
+      # - "mcp.json"
       - "--jinja"
       - "--api-key"
       - "my-secret-local-key"
